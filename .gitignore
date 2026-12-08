@@ -1,0 +1,22 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build / Packages / Dependencies
+*.zip
+*.tar.gz
+*.log
+node_modules/
+vendor/
+composer.lock
+package-lock.json
+
+# Temporary test artifacts
+/tmp/
+/*.tmp
