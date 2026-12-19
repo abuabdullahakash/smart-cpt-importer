@@ -113,6 +113,19 @@ class Smart_CPT_Ajax_Handler {
     }
 
     /**
+     * Position the stream before the first CSV field, skipping any UTF-8 BOM.
+     * A leading BOM prevents PHP from recognizing the opening quote.
+     *
+     * @param resource $handle
+     */
+    protected function rewind_csv($handle) {
+        rewind($handle);
+        if (fread($handle, 3) !== "\xEF\xBB\xBF") {
+            rewind($handle);
+        }
+    }
+
+    /**
      * Handle CSV File Upload via AJAX
      */
     public function handle_upload_csv() {
@@ -178,6 +191,7 @@ class Smart_CPT_Ajax_Handler {
         }
 
         // Auto-detect delimiter
+        $this->rewind_csv($handle);
         $first_line = fgets($handle);
         if ($first_line === false || trim($first_line) === '') {
             fclose($handle);
@@ -198,7 +212,7 @@ class Smart_CPT_Ajax_Handler {
         }
 
         // Rewind and read headers
-        rewind($handle);
+        $this->rewind_csv($handle);
         $headers = fgetcsv($handle, 0, $delimiter, '"', '');
 
         if (empty($headers)) {
@@ -381,6 +395,7 @@ class Smart_CPT_Ajax_Handler {
         }
 
         // Read header row
+        $this->rewind_csv($handle);
         $headers = fgetcsv($handle, 0, $delimiter, '"', '');
         if (empty($headers)) {
             fclose($handle);
